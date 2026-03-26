@@ -35,11 +35,33 @@ Backup          — 03:00       — state backup
 
 ## OpenClaw CLI Examples
 
+> ⚠️ **Important:** All inner-life crons require `timeoutSeconds: 300` (5 minutes).
+> The default isolated session timeout is too short for brain-loop and dream processing.
+> Without this, crons will fail silently with timeout errors.
+
 ```bash
-openclaw cron add --name "Brain Loop Morning" --cron "0 8 * * *" --tz "America/New_York" --prompt "Run Brain Loop per BRAIN.md"
-openclaw cron add --name "Evening Session" --cron "0 21 * * *" --tz "America/New_York" --prompt "Run Evening Session: reflect + chronicle + dream topic"
-openclaw cron add --name "Night Dream" --cron "0 4 * * *" --tz "America/New_York" --prompt "Run dreaming skill"
-openclaw cron add --name "Evolver" --cron "0 20 * * 3,0" --tz "America/New_York" --prompt "Run inner-life-evolve"
+openclaw cron add --name "Brain Loop Morning" --cron "0 8 * * *" --tz "America/New_York" \
+  --prompt "Run Brain Loop per BRAIN.md" --timeout 300
+openclaw cron add --name "Evening Session" --cron "0 21 * * *" --tz "America/New_York" \
+  --prompt "Run Evening Session: reflect + chronicle + dream topic" --timeout 300
+openclaw cron add --name "Night Dream" --cron "0 4 * * *" --tz "America/New_York" \
+  --prompt "Run dreaming skill" --timeout 300
+openclaw cron add --name "Evolver" --cron "0 20 * * 3,0" --tz "America/New_York" \
+  --prompt "Run inner-life-evolve" --timeout 300
+```
+
+If creating crons via the gateway API directly, set `payload.timeoutSeconds: 300`:
+
+```json
+{
+  "name": "Brain Loop",
+  "schedule": {"kind": "cron", "expr": "0 11 * * *", "tz": "Europe/Madrid"},
+  "payload": {
+    "kind": "agentTurn",
+    "message": "Run Brain Loop per BRAIN.md — Level 2 context",
+    "timeoutSeconds": 300
+  }
+}
 ```
 
 Adjust timezone and times to your preference.

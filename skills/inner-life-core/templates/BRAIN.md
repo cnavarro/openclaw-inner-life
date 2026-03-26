@@ -200,6 +200,29 @@ Update state files:
 
 ---
 
+## Per-Message Hook (fix #1 — realtime lastUserMessage)
+
+**Run at the START of every user-initiated conversation turn** (not just brain-loop crons).
+
+When a user message arrives:
+1. Read `memory/inner-state.json`
+2. Set `connection.lastUserMessage` = current ISO timestamp
+3. Apply `+0.2` to `connection.value` (cap at 1.0)
+4. Write back `memory/inner-state.json` with updated `lastUpdate`
+
+This ensures the decay timer resets on every real interaction, regardless of when the next brain-loop runs.
+
+```
+On user message → update inner-state.json:
+  connection.lastUserMessage = now
+  connection.value = min(1.0, connection.value + 0.2)
+  lastUpdate = now
+```
+
+> This is a lightweight write — no full brain-loop needed. Just timestamp + connection update.
+
+---
+
 ## Self-Diagnosis
 
 Periodically evaluate your own capabilities:
